@@ -1,4 +1,5 @@
 import { resolveAddonLocalEndpointUrl } from '@navet/app/utils/home-assistant-connection-target';
+import { authorizeHomeAssistantPanelRequest } from '@navet/app/utils/home-assistant-panel-request';
 import { parseRSSDocument } from './rss-feed-parser';
 import type { RSSItem, RSSProvider } from './types';
 
@@ -34,7 +35,9 @@ export async function fetchUrlProviderItems(
   }
 
   const response = await fetch(
-    shouldFetchRSSDirectly() ? provider.feedUrl : getRSSProxyRequestUrl(provider.feedUrl),
+    shouldFetchRSSDirectly()
+      ? provider.feedUrl
+      : await authorizeHomeAssistantPanelRequest(getRSSProxyRequestUrl(provider.feedUrl)),
     {
       cache: 'no-store',
     }

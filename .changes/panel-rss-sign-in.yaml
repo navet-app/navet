@@ -1,0 +1,5 @@
+type: security
+audiences:
+  - home-assistant
+  - hacs
+summary: RSS feeds in the Home Assistant panel require a signed-in user and load only from public addresses.
