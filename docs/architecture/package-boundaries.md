@@ -88,6 +88,9 @@ Production nginx uses an internal subrequest to a private Unix socket owned by n
 and forwarded identity are stripped at that boundary. Both transports apply public-host filtering,
 verified HTTPS, bounded responses, and redirect rejection. The container supervises nginx and the
 transport together. See [RSS transport ownership](rss-transport.md).
+The native Home Assistant panel uses a Home Assistant view that requires a signed-in user and applies
+the same public-host and redirect rules. The panel authorizes each request with a short-lived signed
+path.
 
 ## Runtime Flow
 

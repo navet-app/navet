@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import ipaddress
 from pathlib import Path
-from urllib.parse import urlsplit
+import socket
 from .resource_paths import compatibility_resource_path
 
-from aiohttp import web
+from aiohttp import ClientSession, TCPConnector, ThreadedResolver, web
 import voluptuous as vol
+from yarl import URL
 from homeassistant.components import panel_custom
 from homeassistant.components.frontend import async_remove_panel
 from homeassistant.components.http import HomeAssistantView, StaticPathConfig
@@ -16,10 +16,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service import async_register_admin_service
 import homeassistant.helpers.config_validation as cv
+from homeassistant.util.ssl import get_default_context
 
+from . import rss_policy
 from .chore_store import (
     ChoreAuthority,
     ChoreAuthorityError,
@@ -47,7 +48,6 @@ XML_CONTENT_TYPES = (
     "application/xml",
     "text/xml",
 )
-PRIVATE_HOSTNAMES = {"localhost", "localhost.", "0.0.0.0"}
 
 
 def _json_error(status: int, message: str) -> web.Response:
@@ -59,27 +59,11 @@ def _json_error(status: int, message: str) -> web.Response:
     )
 
 
-def _is_private_ip_address(hostname: str) -> bool:
-    try:
-        address = ipaddress.ip_address(hostname)
-    except ValueError:
-        return False
-
-    return (
-        address.is_loopback
-        or address.is_private
-        or address.is_link_local
-        or address.is_unspecified
-    )
-
-
-def _is_blocked_hostname(hostname: str) -> bool:
-    normalized_hostname = hostname.lower()
-    return (
-        normalized_hostname in PRIVATE_HOSTNAMES
-        or normalized_hostname.endswith(".local")
-        or _is_private_ip_address(normalized_hostname)
-    )
+class _PublicResolver(ThreadedResolver):
+    async def resolve(self, host, port=0, family=socket.AF_INET):
+        records = await super().resolve(host, port, family)
+        rss_policy.require_public_addresses(record["host"] for record in records)
+        return records
 
 
 def _is_xml_content_type(content_type: str | None) -> bool:
@@ -95,11 +79,7 @@ class NavetRSSProxyView(HomeAssistantView):
 
     url = RSS_PROXY_PATH
     name = "api:navet:rss_proxy"
-    requires_auth = False
-
-    def __init__(self, hass: HomeAssistant) -> None:
-        """Initialize the RSS proxy view."""
-        self._hass = hass
+    requires_auth = True
 
     async def get(self, request: web.Request) -> web.Response:
         """Fetch an HTTPS RSS/Atom feed and return it to the panel."""
@@ -108,20 +88,28 @@ class NavetRSSProxyView(HomeAssistantView):
         if not target_url:
             return _json_error(400, "Missing url query parameter")
 
-        parsed_url = urlsplit(target_url)
+        try:
+            parsed_url = URL(target_url)
+        except ValueError:
+            return _json_error(400, "Invalid feed URL")
+
         if parsed_url.scheme != "https":
             return _json_error(400, "Only HTTPS feeds are allowed")
 
-        if not parsed_url.hostname:
+        if not parsed_url.raw_host:
             return _json_error(400, "Invalid feed URL")
 
-        if _is_blocked_hostname(parsed_url.hostname):
+        if rss_policy.is_blocked_hostname(parsed_url.raw_host):
             return _json_error(400, "Private feed hosts are not allowed")
 
-        session = async_get_clientsession(self._hass)
         try:
-            async with session.get(
-                target_url,
+            async with ClientSession(
+                connector=TCPConnector(
+                    resolver=_PublicResolver(), ssl=get_default_context()
+                )
+            ) as session, session.get(
+                parsed_url,
+                allow_redirects=False,
                 headers={
                     "Accept": RSS_ACCEPT_HEADER,
                     "User-Agent": RSS_USER_AGENT,
@@ -220,7 +208,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         domain_data["static_path_registered"] = True
 
     if not domain_data.get("proxy_views_registered"):
-        hass.http.register_view(NavetRSSProxyView(hass))
+        hass.http.register_view(NavetRSSProxyView())
         hass.http.register_view(NavetHomeAssistantProxyCompatibilityView())
         domain_data["proxy_views_registered"] = True
 
