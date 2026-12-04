@@ -1,5 +1,5 @@
 import type { TranslateFn } from '@navet/app/hooks';
-import { Zap as EnergyIcon, Gauge, MessageCircle, Sparkles } from 'lucide-react';
+import { ChartLine, Zap as EnergyIcon, Gauge, MessageCircle, Sparkles } from 'lucide-react';
 import type { SVGProps } from 'react';
 import type { ButtonWidgetData } from '../widgets/button-widget';
 import type { CardTemplate } from './types';
@@ -210,6 +210,15 @@ export function createCardTemplates(t: TranslateFn): CardTemplate[] {
       initialData: {
         sensorCategoryFilter: 'energy',
       },
+    },
+    {
+      id: 'history-chart',
+      cardType: 'history-chart',
+      nameKey: 'dashboard.addCard.templates.historyChart.name',
+      descriptionKey: 'dashboard.addCard.templates.historyChart.description',
+      icon: <ChartLine className="w-5 h-5" />,
+      defaultSize: 'medium',
+      supportedSizes: ['small', 'medium', 'large'],
     },
     {
       id: 'button',

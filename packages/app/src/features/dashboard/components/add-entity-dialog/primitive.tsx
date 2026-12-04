@@ -67,7 +67,7 @@ export function AddEntityDialogPrimitive({
     const allowedIds = allowedTemplateIds?.length ? new Set(allowedTemplateIds) : null;
     const providerEligibleTemplates = hasHomeAssistantSession
       ? templates
-      : templates.filter((template) => template.id !== 'assist');
+      : templates.filter((template) => template.id !== 'assist' && template.id !== 'history-chart');
     const visibleTemplates = allowedIds
       ? providerEligibleTemplates.filter((template) => allowedIds.has(template.id))
       : providerEligibleTemplates;

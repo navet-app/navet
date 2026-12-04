@@ -875,6 +875,7 @@ function supportsCustomCardEditModeSettingsDock(card?: CustomCard) {
     'media-stack',
     'button',
     'assist',
+    'history-chart',
   ].includes(card.type);
 }
 

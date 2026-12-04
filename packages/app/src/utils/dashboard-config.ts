@@ -2,6 +2,7 @@ import type { CardSize } from '@navet/app/components/shared/card-size-selector';
 import { DASHBOARD_CONFIG_VERSION } from '@navet/app/constants/dashboard-config-version';
 import { ALL_ROOMS_ID, HOME_WIDGET_ROOM, isAllRooms } from '@navet/app/constants/rooms';
 import { STORAGE_KEYS, STORE_STORAGE_KEYS } from '@navet/app/constants/storage-keys';
+import { resolveHistoryChartRange } from '@navet/app/features/dashboard/components/widgets/history-chart-data';
 import {
   createLegacyDashboardCollection,
   type NavetDashboardCollection,
@@ -295,6 +296,7 @@ const cardTypes = new Set<CardType>([
   'assist',
   'map',
   'entity',
+  'history-chart',
 ]);
 const cardSizes = new Set([
   'tiny',
@@ -607,6 +609,13 @@ function sanitizeCustomCardData(
         data.accentColor === 'emerald'
           ? data.accentColor
           : undefined,
+    });
+  }
+
+  if (type === 'history-chart') {
+    return omitUndefinedEntries({
+      entityId: stringValue(data.entityId, 160),
+      range: resolveHistoryChartRange(data.range),
     });
   }
 
