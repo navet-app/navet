@@ -2,6 +2,26 @@ import { enMessages } from './en';
 
 export const itMessages = {
   ...enMessages,
+  'dashboard.addCard.templates.historyChart.name': 'Grafico storico',
+  'dashboard.addCard.templates.historyChart.description':
+    'Mostra come è cambiato un sensore nel tempo',
+  'widgets.historyChart.chooseSensor': 'Scegli un sensore per vederne lo storico.',
+  'widgets.historyChart.unsupported': 'Lo storico non è disponibile per questo sensore.',
+  'widgets.historyChart.empty': 'Ancora nessuno storico',
+  'widgets.historyChart.failed': 'Impossibile caricare lo storico',
+  'widgets.historyChart.chartLabel': 'Storico di {name}, {range}',
+  'widgets.historyChart.range.24h': 'Ultime 24 ore',
+  'widgets.historyChart.range.48h': 'Ultime 48 ore',
+  'widgets.historyChart.range.7d': 'Ultimi 7 giorni',
+  'widgets.historyChart.range.30d': 'Ultimi 30 giorni',
+  'widgets.historyChart.settings.title': 'Grafico storico',
+  'widgets.historyChart.settings.range': 'Intervallo di tempo',
+  'widgets.historyChart.settings.sensor': 'Sensore',
+  'widgets.historyChart.settings.sensorHelp':
+    'Sono elencati solo i sensori con uno storico registrato.',
+  'widgets.historyChart.settings.search': 'Cerca sensori',
+  'widgets.historyChart.settings.noSensors': 'Ancora nessun sensore con storico registrato.',
+  'widgets.historyChart.settings.chooseSensor': 'Scegli sensore',
   'widgets.map.historyUntil': 'Registrato fino a {time}',
   'widgets.map.history': 'Cronologia delle posizioni',
   'widgets.map.period': 'Periodo',

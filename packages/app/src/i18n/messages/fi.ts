@@ -1,4 +1,25 @@
 export const fiMessages = {
+  'dashboard.addCard.templates.historyChart.name': 'Historiakaavio',
+  'dashboard.addCard.templates.historyChart.description':
+    'Näyttää, miten anturin arvo on muuttunut ajan myötä',
+  'widgets.historyChart.chooseSensor': 'Valitse anturi nähdäksesi sen historian.',
+  'widgets.historyChart.unsupported': 'Tälle anturille ei ole historiaa saatavilla.',
+  'widgets.historyChart.empty': 'Ei vielä historiaa',
+  'widgets.historyChart.failed': 'Historiaa ei voitu ladata',
+  'widgets.historyChart.chartLabel': 'Historia: {name}, {range}',
+  'widgets.historyChart.range.24h': 'Viimeiset 24 tuntia',
+  'widgets.historyChart.range.48h': 'Viimeiset 48 tuntia',
+  'widgets.historyChart.range.7d': 'Viimeiset 7 päivää',
+  'widgets.historyChart.range.30d': 'Viimeiset 30 päivää',
+  'widgets.historyChart.settings.title': 'Historiakaavio',
+  'widgets.historyChart.settings.range': 'Aikaväli',
+  'widgets.historyChart.settings.sensor': 'Anturi',
+  'widgets.historyChart.settings.sensorHelp':
+    'Vain anturit, joilla on tallennettua historiaa, näytetään.',
+  'widgets.historyChart.settings.search': 'Hae antureita',
+  'widgets.historyChart.settings.noSensors':
+    'Ei vielä antureita, joilla on tallennettua historiaa.',
+  'widgets.historyChart.settings.chooseSensor': 'Valitse anturi',
   'widgets.map.historyUntil': 'Tallennettu aikaan {time}',
   'widgets.map.history': 'Sijaintihistoria',
   'widgets.map.period': 'Ajanjakso',
