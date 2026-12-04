@@ -13,6 +13,8 @@ import type {
   PlatformEntityHistoriesRequest,
   PlatformEntityHistorySeries,
   PlatformMediaBrowseResult,
+  PlatformStatisticsHistoryRequest,
+  PlatformStatisticsHistorySeries,
   PlatformTaskRuntimeSnapshot,
 } from '@navet/core/provider-feature-models';
 import type {
@@ -1685,9 +1687,57 @@ function createPreviewSecurityHistory({
   }));
 }
 
+const PREVIEW_STATISTICS_ENTITY_IDS = new Set(['sensor.living_room_temp']);
+const PREVIEW_HOUR_MS = 60 * 60 * 1000;
+const PREVIEW_DAY_MS = 24 * PREVIEW_HOUR_MS;
+
+function createPreviewStatisticsHistory({
+  entityIds,
+  startTime,
+  endTime,
+  period,
+}: PlatformStatisticsHistoryRequest): PlatformStatisticsHistorySeries {
+  const parsedEndTime = endTime ? Date.parse(endTime) : Number.NaN;
+  const endTimeMs = Number.isFinite(parsedEndTime) ? parsedEndTime : Date.now();
+  const startTimeMs = Date.parse(startTime);
+  const stepMs = period === 'day' ? PREVIEW_DAY_MS : PREVIEW_HOUR_MS;
+  const firstStartMs = Math.ceil(startTimeMs / stepMs) * stepMs;
+  const startTimes: number[] = [];
+  for (
+    let pointStartMs = firstStartMs;
+    pointStartMs + stepMs <= endTimeMs;
+    pointStartMs += stepMs
+  ) {
+    startTimes.push(pointStartMs);
+  }
+
+  return Object.fromEntries(
+    entityIds.map((entityId) => [
+      entityId,
+      PREVIEW_STATISTICS_ENTITY_IDS.has(entityId)
+        ? startTimes.map((pointStartMs) => {
+            const hourOfDay = (pointStartMs % PREVIEW_DAY_MS) / PREVIEW_HOUR_MS;
+            const dayIndex = Math.floor(pointStartMs / PREVIEW_DAY_MS);
+            const mean =
+              period === 'day'
+                ? 21.4 + 0.5 * Math.sin(dayIndex / 3)
+                : 21.4 + 1.1 * Math.sin(((hourOfDay - 9) / 24) * 2 * Math.PI);
+            return {
+              startMs: pointStartMs,
+              endMs: pointStartMs + stepMs,
+              mean: Math.round(mean * 10) / 10,
+            };
+          })
+        : [],
+    ])
+  );
+}
+
 const previewHistoryFeatureService: ProviderHistoryFeatureService = {
   getMessageClient: () => null,
   getEntityHistories: async (request) => createPreviewSecurityHistory(request),
+  supportsStatisticsHistory: (entityId) => PREVIEW_STATISTICS_ENTITY_IDS.has(entityId),
+  getStatisticsHistory: async (request) => createPreviewStatisticsHistory(request),
 };
 
 const previewTaskFeatureService: ProviderTaskFeatureService = {
