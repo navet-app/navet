@@ -1,0 +1,6 @@
+type: fixed
+audiences:
+  - standalone
+  - home-assistant
+  - hacs
+summary: Exporting the dashboard configuration now downloads the file when the browser refuses to share it.

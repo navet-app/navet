@@ -43,6 +43,7 @@ export function useSettingsSectionActions({
   const [showRestoreEntities, setShowRestoreEntities] = useState(false);
   const [showRestartOnboardingConfirm, setShowRestartOnboardingConfirm] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  const exportInFlightRef = useRef(false);
 
   const handleLogout = () => setShowLogoutConfirm(true);
 
@@ -99,6 +100,11 @@ export function useSettingsSectionActions({
   };
 
   const handleExportDashboardConfig = async () => {
+    if (exportInFlightRef.current) {
+      return;
+    }
+
+    exportInFlightRef.current = true;
     try {
       await downloadDashboardConfig();
       toast.success(t('settings.feedback.configExported'));
@@ -108,6 +114,8 @@ export function useSettingsSectionActions({
       }
 
       toast.error(t('settings.feedback.configExportFailed'));
+    } finally {
+      exportInFlightRef.current = false;
     }
   };
 
