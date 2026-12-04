@@ -10,6 +10,7 @@ import type { AssistWidgetData } from './widgets/assist-widget';
 import type { BatteryOverviewWidgetData } from './widgets/battery-overview-widget';
 import type { EnergyNowWidgetData } from './widgets/energy-now-dashboard-widget';
 import type { GenericEntityWidgetData } from './widgets/generic-entity-widget';
+import type { HistoryChartWidgetData } from './widgets/history-chart-data';
 import type { InfoWidgetData } from './widgets/info-widget';
 import type { MapMarker } from './widgets/map-types';
 import type { MediaStackWidgetData } from './widgets/media-stack-widget-data';
@@ -95,6 +96,11 @@ const MapWidget = lazy(async () => {
 const GenericEntityWidget = lazy(async () => {
   const module = await import('./widgets/generic-entity-widget');
   return { default: module.GenericEntityWidget };
+});
+
+const HistoryChartWidget = lazy(async () => {
+  const module = await import('./widgets/history-chart-widget');
+  return { default: module.HistoryChartWidget };
 });
 
 const RSSFeedCard = lazy(async () => {
@@ -333,6 +339,16 @@ export function WidgetCard({
           data={card.data as GenericEntityWidgetData | undefined}
           language={language}
           t={t}
+        />
+      );
+      break;
+    case 'history-chart':
+      widgetContent = (
+        <HistoryChartWidget
+          size={card.size}
+          data={card.data as HistoryChartWidgetData | undefined}
+          onUpdate={(data) => handleCardUpdate(card.id, { data: { ...card.data, ...data } })}
+          openSettingsRequestKey={resolvedOpenSettingsRequestKey}
         />
       );
       break;

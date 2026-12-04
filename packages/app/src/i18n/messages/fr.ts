@@ -1,4 +1,25 @@
 export const frMessages = {
+  'dashboard.addCard.templates.historyChart.name': 'Graphique d’historique',
+  'dashboard.addCard.templates.historyChart.description':
+    'Montre l’évolution d’un capteur dans le temps',
+  'widgets.historyChart.chooseSensor': 'Choisissez un capteur pour voir son historique.',
+  'widgets.historyChart.unsupported': 'L’historique n’est pas disponible pour ce capteur.',
+  'widgets.historyChart.empty': 'Pas encore d’historique',
+  'widgets.historyChart.failed': 'Impossible de charger l’historique',
+  'widgets.historyChart.chartLabel': 'Historique de {name}, {range}',
+  'widgets.historyChart.range.24h': 'Dernières 24 heures',
+  'widgets.historyChart.range.48h': 'Dernières 48 heures',
+  'widgets.historyChart.range.7d': '7 derniers jours',
+  'widgets.historyChart.range.30d': '30 derniers jours',
+  'widgets.historyChart.settings.title': 'Graphique d’historique',
+  'widgets.historyChart.settings.range': 'Période',
+  'widgets.historyChart.settings.sensor': 'Capteur',
+  'widgets.historyChart.settings.sensorHelp':
+    'Seuls les capteurs avec un historique enregistré sont affichés.',
+  'widgets.historyChart.settings.search': 'Rechercher des capteurs',
+  'widgets.historyChart.settings.noSensors':
+    'Aucun capteur avec un historique enregistré pour l’instant.',
+  'widgets.historyChart.settings.chooseSensor': 'Choisir un capteur',
   'widgets.map.historyUntil': 'Enregistré jusqu’au {time}',
   'widgets.map.history': 'Historique des positions',
   'widgets.map.period': 'Période',

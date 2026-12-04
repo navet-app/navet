@@ -397,6 +397,45 @@ describe('AddEntityDialogPrimitive', () => {
     integrationStore.setState(previous);
   });
 
+  it('offers the history chart only when a Home Assistant session is configured', () => {
+    const previous = integrationStore.getState();
+    const renderDialog = () =>
+      renderWithProviders(
+        <AddEntityDialogPrimitive
+          open
+          onClose={() => {}}
+          onAddCard={vi.fn()}
+          onAddLibraryCard={() => {}}
+          currentRoom="Living Room"
+          libraryCards={demoLibraryCards}
+          showCardsTab={false}
+        />
+      );
+
+    integrationStore.setState({
+      ...previous,
+      providerSessions: { ...previous.providerSessions, home_assistant: undefined },
+    });
+    const withoutSession = renderDialog();
+    expect(screen.queryByText('History Chart')).not.toBeInTheDocument();
+    withoutSession.unmount();
+
+    integrationStore.setState({
+      ...previous,
+      providerSessions: {
+        ...previous.providerSessions,
+        home_assistant: {
+          providerId: 'home_assistant',
+          connected: true,
+          runtime: 'test',
+        },
+      },
+    });
+    renderDialog();
+    expect(screen.getByText('History Chart')).toBeInTheDocument();
+    integrationStore.setState(previous);
+  });
+
   it('sorts custom cards by translated name in ascending order', () => {
     renderWithProviders(
       <AddEntityDialogPrimitive

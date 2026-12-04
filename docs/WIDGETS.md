@@ -25,6 +25,7 @@ See [Add cards, devices, and widgets](/guide/dashboards/add-cards/) for the step
 | UPS Monitor | Power-backup status |
 | Energy Now | Live energy snapshot |
 | Energy Metric | Selected energy measurements |
+| History Chart | How one sensor changed over the last day, week or month |
 | Action | Custom action button |
 | Scene | Shortcut to a provider scene |
 | Assist | Text and microphone access to a Home Assistant Assist pipeline |
@@ -47,7 +48,7 @@ When adding a widget, the library offers these sizes:
 | Action, Scene, Assist | Tiny, Extra-small, Small |
 | Photo, Quick Note | Small, Medium, Large, Extra-large |
 | Info | Extra-small, Small, Medium, Large |
-| Battery Overview, UPS Monitor, Energy Now, Energy Metric, Map | Small, Medium, Large |
+| Battery Overview, UPS Monitor, Energy Now, Energy Metric, History Chart, Map | Small, Medium, Large |
 | RSS Feed | Medium, Large |
 
 ## Placement
@@ -61,6 +62,8 @@ Widgets can be placed on Home or in a room. The Energy section offers **Energy N
 - Assist is offered when a Home Assistant session is configured. Conversations and microphone
   recordings last only while the dialog is open; the selected pipeline is saved with the card.
 - RSS feeds require public HTTPS addresses and a signed-in Navet session.
+- History Chart is offered when a Home Assistant session is configured. It lists numeric sensors
+  that have recorded long-term statistics and shows hourly averages, or daily averages for 30 days.
 - Provider devices are listed under **All cards**. Navet offers a generic entity card when a
   device has no dedicated card.
 

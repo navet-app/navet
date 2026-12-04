@@ -685,4 +685,61 @@ describe('dashboard-config import hardening', () => {
     });
     expect(localStorage.getItem('navet-dashboard-entities')).toContain('onboardingCompleted');
   });
+
+  it('keeps the sensor and range of an imported history chart', () => {
+    importDashboardConfig({
+      ...baseConfig,
+      customCards: [
+        {
+          id: 'history-chart-card',
+          type: 'history-chart',
+          size: 'medium',
+          room: 'all',
+          createdAt: 1,
+          data: {
+            entityId: 'home_assistant:sensor.living_room_temperature',
+            range: '7d',
+          },
+        },
+      ],
+    });
+
+    const expectedCard = expect.objectContaining({
+      id: 'history-chart-card',
+      type: 'history-chart',
+      data: {
+        entityId: 'home_assistant:sensor.living_room_temperature',
+        range: '7d',
+      },
+    });
+    expect(useCustomCardsStore.getState().cards).toEqual([expectedCard]);
+    expect(exportDashboardConfig().customCards).toEqual([expectedCard]);
+  });
+
+  it('falls back to 24 hours for an imported history chart with an unknown range', () => {
+    importDashboardConfig({
+      ...baseConfig,
+      customCards: [
+        {
+          id: 'history-chart-card',
+          type: 'history-chart',
+          size: 'medium',
+          room: 'all',
+          data: {
+            entityId: 'home_assistant:sensor.living_room_temperature',
+            range: 'forever',
+          },
+        },
+      ],
+    });
+
+    expect(useCustomCardsStore.getState().cards).toEqual([
+      expect.objectContaining({
+        data: {
+          entityId: 'home_assistant:sensor.living_room_temperature',
+          range: '24h',
+        },
+      }),
+    ]);
+  });
 });
