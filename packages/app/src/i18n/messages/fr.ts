@@ -1,4 +1,8 @@
 export const frMessages = {
+  'climate.group.title': 'Tous les thermostats',
+  'climate.group.count': '{count} thermostats',
+  'climate.group.partialCount': '{count} thermostats sur {total}',
+  'climate.group.updateFailed': 'Échec de la mise à jour : {names}',
   'widgets.map.historyUntil': 'Enregistré jusqu’au {time}',
   'widgets.map.history': 'Historique des positions',
   'widgets.map.period': 'Période',

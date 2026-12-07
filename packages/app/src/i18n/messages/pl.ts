@@ -1,4 +1,8 @@
 export const plMessages = {
+  'climate.group.title': 'Wszystkie termostaty',
+  'climate.group.count': 'Termostaty: {count}',
+  'climate.group.partialCount': 'Termostaty: {count} z {total}',
+  'climate.group.updateFailed': 'Nie udało się zaktualizować: {names}',
   'widgets.map.historyUntil': 'Zapisano do {time}',
   'widgets.map.history': 'Historia lokalizacji',
   'widgets.map.period': 'Okres',

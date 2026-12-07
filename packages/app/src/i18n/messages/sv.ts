@@ -1,4 +1,8 @@
 export const svMessages = {
+  'climate.group.title': 'Alla termostater',
+  'climate.group.count': '{count} termostater',
+  'climate.group.partialCount': '{count} av {total} termostater',
+  'climate.group.updateFailed': 'Kunde inte uppdatera: {names}',
   'widgets.map.historyUntil': 'Registrerat till {time}',
   'widgets.map.history': 'Platshistorik',
   'widgets.map.period': 'Tidsperiod',

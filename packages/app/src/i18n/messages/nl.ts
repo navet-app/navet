@@ -1,4 +1,8 @@
 export const nlMessages = {
+  'climate.group.title': 'Alle thermostaten',
+  'climate.group.count': '{count} thermostaten',
+  'climate.group.partialCount': '{count} van {total} thermostaten',
+  'climate.group.updateFailed': 'Bijwerken mislukt: {names}',
   'widgets.map.historyUntil': 'Vastgelegd tot {time}',
   'widgets.map.history': 'Locatiegeschiedenis',
   'widgets.map.period': 'Periode',

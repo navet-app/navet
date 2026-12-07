@@ -1,4 +1,8 @@
 export const enMessages = {
+  'climate.group.title': 'All thermostats',
+  'climate.group.count': '{count} thermostats',
+  'climate.group.partialCount': '{count} of {total} thermostats',
+  'climate.group.updateFailed': 'Could not update: {names}',
   'widgets.map.historyUntil': 'Recorded through {time}',
   'widgets.map.history': 'Location history',
   'widgets.map.period': 'Period',
