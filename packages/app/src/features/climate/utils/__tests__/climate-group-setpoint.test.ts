@@ -4,6 +4,7 @@ import {
   buildClimateGroupSetpoint,
   type ClimateGroupMember,
   readClimateGroupMember,
+  resolveClimateGroupMemberTarget,
 } from '../climate-group-setpoint';
 
 function thermostat(
@@ -71,6 +72,18 @@ describe('Climate group setpoint', () => {
       minTemp: 10,
       maxTemp: 25,
     });
+  });
+
+  it('given a group mixing °C and °F thermostats, when the target is 21 °C, then the °F thermostat receives 70 °F', () => {
+    const fahrenheitThermostat = readClimateGroupMember(
+      'climate.garage',
+      thermostat('climate.garage', { temperature: 68, temperatureUnit: 'fahrenheit' }),
+      'celsius'
+    );
+
+    expect(
+      fahrenheitThermostat && resolveClimateGroupMemberTarget(fahrenheitThermostat, 21, 'celsius')
+    ).toBe(70);
   });
 
   it('given a thermostat with separate heat and cool targets, then it is left out of the group', () => {
