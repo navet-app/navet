@@ -38,6 +38,20 @@ describe('advanced climate adapter boundary', () => {
       currentHumidity: 55,
     });
   });
+  it('normalizes the setpoint limits Home Assistant reports', () => {
+    const entity = mapped({ min_temp: 7, max_temp: '35', target_temp_step: 0.5 });
+    expect(entity.attributes).toMatchObject({
+      minTemperature: 7,
+      maxTemperature: 35,
+      temperatureStep: 0.5,
+    });
+  });
+  it('leaves setpoint limits unset when Home Assistant does not report them', () => {
+    const { attributes } = mapped();
+    expect(attributes.minTemperature).toBeUndefined();
+    expect(attributes.maxTemperature).toBeUndefined();
+    expect(attributes.temperatureStep).toBeUndefined();
+  });
   it.each([
     [{ type: 'set_climate_preset', preset: 'sleep' }, 'set_preset_mode', { preset_mode: 'sleep' }],
     [{ type: 'set_climate_fan_mode', mode: 'quiet' }, 'set_fan_mode', { fan_mode: 'quiet' }],
