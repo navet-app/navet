@@ -169,7 +169,7 @@ const entityTypeByDeviceType: Record<DeviceWithType['type'], NavetEntity['type']
   weather: 'weather',
 };
 
-function toEntity(device: DeviceWithType): NavetEntity {
+function toEntity(device: DeviceWithType, unavailable = false): NavetEntity {
   return {
     id: device.id,
     canonicalId: `home_assistant:${device.id}`,
@@ -187,7 +187,7 @@ function toEntity(device: DeviceWithType): NavetEntity {
             ? device.value
             : 'unknown',
     availability:
-      device.type === 'sensors' && device.availability === 'unavailable'
+      unavailable || (device.type === 'sensors' && device.availability === 'unavailable')
         ? 'unavailable'
         : 'available',
     attributes: { ...device },
@@ -206,7 +206,17 @@ function createDeviceMap(
   return new Map(comfortableDevices.map((device) => [device.id, transform(device)] as const));
 }
 
-function ClimateFixture({ devices, children }: { devices: DeviceWithType[]; children: ReactNode }) {
+const NO_UNAVAILABLE_ENTITY_IDS: string[] = [];
+
+function ClimateFixture({
+  devices,
+  unavailableEntityIds = NO_UNAVAILABLE_ENTITY_IDS,
+  children,
+}: {
+  devices: DeviceWithType[];
+  unavailableEntityIds?: string[];
+  children: ReactNode;
+}) {
   const theme = useThemeStore((state) => state.theme);
   const surface = getThemeSurfaceTokens(theme);
   const [ready, setReady] = useState(false);
@@ -288,7 +298,7 @@ function ClimateFixture({ devices, children }: { devices: DeviceWithType[]; chil
         ...previousIntegration.providerEntitiesByProviderId,
         home_assistant: Object.fromEntries(
           devices.map((device) => {
-            const entity = toEntity(device);
+            const entity = toEntity(device, unavailableEntityIds.includes(device.id));
             return [entity.canonicalId, entity];
           })
         ),
@@ -297,7 +307,7 @@ function ClimateFixture({ devices, children }: { devices: DeviceWithType[]; chil
         ...previousIntegration.providerEntityLookupByProviderId,
         home_assistant: Object.fromEntries(
           devices.flatMap((device) => {
-            const entity = toEntity(device);
+            const entity = toEntity(device, unavailableEntityIds.includes(device.id));
             return [
               [entity.id, entity.canonicalId],
               [entity.canonicalId, entity.canonicalId],
@@ -307,7 +317,7 @@ function ClimateFixture({ devices, children }: { devices: DeviceWithType[]; chil
       },
       providerEntitiesByCanonicalId: Object.fromEntries(
         devices.map((device) => {
-          const entity = toEntity(device);
+          const entity = toEntity(device, unavailableEntityIds.includes(device.id));
           return [entity.canonicalId, entity];
         })
       ),
@@ -317,16 +327,22 @@ function ClimateFixture({ devices, children }: { devices: DeviceWithType[]; chil
       registration.entityRuntimeService = previousEntityRuntimeService;
       registration.historyFeatureService = previousHistoryFeatureService;
     };
-  }, [devices, entityRuntimeService, historyFeatureService]);
+  }, [devices, entityRuntimeService, historyFeatureService, unavailableEntityIds]);
 
   return (
     <div className={`min-h-screen p-3 md:p-6 ${surface.appBg}`}>{ready ? children : null}</div>
   );
 }
 
-function ClimateDashboardStory(props: ComponentProps<typeof ClimateDashboard>) {
+function ClimateDashboardStory({
+  unavailableEntityIds,
+  ...props
+}: ComponentProps<typeof ClimateDashboard> & { unavailableEntityIds?: string[] }) {
   return (
-    <ClimateFixture devices={[...props.deviceMap.values()]}>
+    <ClimateFixture
+      devices={[...props.deviceMap.values()]}
+      unavailableEntityIds={unavailableEntityIds}
+    >
       <ClimateDashboard {...props} />
     </ClimateFixture>
   );
@@ -467,6 +483,50 @@ export const MultipleDevicesInOneRoom: Story = {
     await expect(livingRoomTab).toBeVisible();
     await userEvent.click(livingRoomTab);
     await expect(livingRoomTab).toHaveAttribute('aria-selected', 'true');
+    await expect(canvas.getByRole('region', { name: /All thermostats/ })).toBeVisible();
+  },
+};
+
+export const GroupSetpoint: Story = {
+  play: async ({ canvas }) => {
+    const control = await canvas.findByRole('region', { name: /All thermostats/ });
+    await expect(within(control).getByRole('status')).toHaveTextContent(/^20–21\s?°C$/);
+    await expect(within(control).getByText('2 thermostats')).toBeVisible();
+  },
+};
+
+export const GroupSetpointWithUnavailableThermostat: Story = {
+  args: {
+    deviceMap: new Map([
+      ...createDeviceMap(),
+      [
+        'climate.hall',
+        {
+          id: 'climate.hall',
+          type: 'climate',
+          name: 'Hall thermostat',
+          room: 'Hall',
+          size: 'medium',
+          temperature: 19,
+          currentTemperature: 18.6,
+          temperatureUnit: 'celsius',
+          mode: 'heat',
+          action: 'idle',
+          supportedClimateModes: ['off', 'heat'],
+          providerId: 'home_assistant',
+        },
+      ],
+    ]),
+    sections: sections.map((section) =>
+      section.key === 'climate'
+        ? { ...section, orderedIds: [...section.orderedIds, 'climate.hall'] }
+        : section
+    ),
+    unavailableEntityIds: ['climate.hall'],
+  },
+  play: async ({ canvas }) => {
+    const control = await canvas.findByRole('region', { name: /All thermostats/ });
+    await expect(within(control).getByText('2 of 3 thermostats')).toBeVisible();
   },
 };
 

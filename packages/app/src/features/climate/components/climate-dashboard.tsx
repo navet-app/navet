@@ -14,8 +14,10 @@ import { groupByRoomName } from '@navet/app/utils/room-name';
 import type { TemperatureUnit } from '@navet/app/utils/temperature';
 import { memo, useMemo } from 'react';
 import type { ClimateDashboardSection } from '../types/climate-dashboard';
+import { getClimateDashboardGroup } from '../utils/climate-dashboard-group';
 import { buildClimateDashboardOverview } from '../utils/climate-dashboard-overview';
 import { ClimateComfortBanner } from './climate-comfort-banner';
+import { ClimateGroupSetpointControl } from './climate-group-setpoint-control';
 
 interface ClimateDashboardProps {
   deviceMap: Map<string, DeviceWithType>;
@@ -142,6 +144,15 @@ export const ClimateDashboard = memo(function ClimateDashboard({
   const groups = groupingMode === 'type' ? typeGroups : roomGroups;
   const requestedGroupId = navigation?.[groupingMode] ?? '';
   const selectedGroup = groups.find((group) => group.id === requestedGroupId) ?? groups[0] ?? null;
+  const selectedThermostatIds = useMemo(
+    () =>
+      (selectedGroup?.orderedIds ?? []).filter((id) => {
+        const device = deviceMap.get(id);
+        if (!device || getClimateDashboardGroup(device) !== 'climate') return false;
+        return !(device.type === 'climate' && device.serviceDomain === 'water_heater');
+      }),
+    [deviceMap, selectedGroup?.orderedIds]
+  );
   const cardDeviceMap = useMemo(() => {
     if (!['type-temperature', 'type-humidity', 'type-pressure'].includes(selectedGroup?.id ?? '')) {
       return deviceMap;
@@ -215,7 +226,13 @@ export const ClimateDashboard = memo(function ClimateDashboard({
             id={`climate-group-panel-${selectedGroup.id}`}
             aria-labelledby={`climate-group-tab-${selectedGroup.id}`}
             data-climate-group-panel={selectedGroup.id}
+            className="space-y-4"
           >
+            <ClimateGroupSetpointControl
+              thermostatIds={selectedThermostatIds}
+              temperatureUnit={temperatureUnit}
+              isEditMode={isEditMode}
+            />
             {renderGrid(selectedGroup.orderedIds)}
           </section>
         </div>
