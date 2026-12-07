@@ -38,6 +38,20 @@ temperature; the current reading continues to show the room's measured temperatu
 In the thermostat dialog, open **More actions** to edit the room or card name. Select **Controls**
 for additional device controls, then **Back to controls** to return to the thermostat.
 
+## Adjust every thermostat in a group
+
+When the selected Climate group has two or more thermostats, **All thermostats** appears above
+its cards. Group by room to adjust one room, or open the **Thermostats** type group to adjust
+the whole home.
+
+- Use **−** or **+** to give every thermostat in the group the same target. When their targets
+  differ, the row shows the range, and the first change starts from their average.
+- Thermostats that are off receive the new target without being switched on.
+- Unavailable thermostats and thermostats with separate heat and cool targets are left out. The
+  row then shows how many it adjusts, such as **2 of 3 thermostats**.
+- If a thermostat rejects the change, the others still update and a message names the one that
+  failed.
+
 ## Humidity and water devices
 
 Humidifiers and dehumidifiers can expose a target humidity. Water heaters can expose temperature,
