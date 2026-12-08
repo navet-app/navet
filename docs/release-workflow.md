@@ -58,6 +58,17 @@ Affected branch pushes produce previews. Affected pushes to `main` update produc
 CI build checks and Cloudflare builds are separate: CI verifies the change; Cloudflare owns
 the deployed artifact.
 
+For a fork PR, review its current head and run **Request Fork Previews** from `main` with
+the PR number and full commit SHA. Cloudflare builds that commit from a dedicated branch and
+reports its deployments on the same SHA. Keep the four Pages preview environments free of
+private variables and bindings, and allow `fork-preview-*` in preview branch controls if
+they use an allowlist. The workflow accepts open fork PRs against `main` and checks workflow
+files before promoting a commit into the repository.
+
+Open the Cloudflare links on the PR’s checks after the deployments finish. If **Product review
+gate** timed out before they finished, re-run the failed job. Request previews for the new head
+after a contributor pushes updates. Delete preview branches when their PR closes.
+
 `scripts/pages-policy.mjs` defines the shared conservative path policy. The merge gate checks
 successful Cloudflare check runs from the Cloudflare app for affected projects. It uses the exact
 PR head, or an ancestor only after proving every watched input is unchanged. This handles a
