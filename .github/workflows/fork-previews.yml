@@ -1,0 +1,37 @@
+name: Request Fork Previews
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Open fork pull request number
+        type: string
+        required: true
+      head_sha:
+        description: Full commit SHA approved for preview
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  request:
+    if: github.repository == 'navet-app/navet' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Push the approved commit to a preview branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+        run: |
+          bash scripts/pages-fork-preview.sh "$PR_NUMBER" "$HEAD_SHA"

@@ -1,0 +1,3 @@
+type: internal
+audiences: []
+summary: Let maintainers request Cloudflare previews for an approved fork PR commit while retaining the required product review gate.
