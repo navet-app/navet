@@ -27,7 +27,8 @@ export type CardType =
   | 'button'
   | 'assist'
   | 'map'
-  | 'entity';
+  | 'entity'
+  | 'history-chart';
 
 export interface CustomCard {
   id: string;
@@ -143,6 +144,15 @@ export function normalizeCustomCard(card: NormalizableCustomCard): CustomCard {
     normalizedCard.size !== 'large'
   ) {
     return { ...normalizedCard, size: 'small' };
+  }
+
+  if (
+    normalizedCard.type === 'history-chart' &&
+    normalizedCard.size !== 'small' &&
+    normalizedCard.size !== 'medium' &&
+    normalizedCard.size !== 'large'
+  ) {
+    return { ...normalizedCard, size: 'medium' };
   }
 
   return normalizedCard;

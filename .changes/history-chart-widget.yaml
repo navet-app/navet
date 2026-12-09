@@ -1,0 +1,6 @@
+type: new
+audiences:
+  - standalone
+  - home-assistant
+  - hacs
+summary: A new History Chart widget shows how a sensor changed over the last 24 hours to 30 days.

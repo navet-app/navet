@@ -42,4 +42,5 @@ export const DEMO_CARD_TEMPLATE_IDS: CardTemplateId[] = [
   'photo',
   'button',
   'map',
+  'history-chart',
 ];

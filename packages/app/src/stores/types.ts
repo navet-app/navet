@@ -69,7 +69,8 @@ export type CardType =
   | 'button'
   | 'assist'
   | 'map'
-  | 'entity';
+  | 'entity'
+  | 'history-chart';
 
 export interface CustomCard {
   id: string;
