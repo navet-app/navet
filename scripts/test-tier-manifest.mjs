@@ -98,6 +98,7 @@ export const TEST_TIERS = {
       'packages/app/src/features/auth/__tests__/login-page.test.tsx',
       'packages/app/src/features/media/components/media-card/__tests__/use-media-artwork-resolution.test.tsx',
       'packages/app/src/features/security/components/camera-card/__tests__/camera-stream-player.test.tsx',
+      'packages/app/src/features/rss/components/rss-feed-card/__tests__/rss-feed-fetcher.test.ts',
       'packages/app/src/features/rss/components/rss-feed-card/__tests__/use-rss-feed-items.test.tsx',
       'packages/app/src/infrastructure/home-assistant/auth/auth-session-manager.test.ts',
       'packages/app/src/provider-package-registry.initialization.test.ts',
