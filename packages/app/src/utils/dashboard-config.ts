@@ -818,11 +818,18 @@ export const downloadDashboardConfig = async (): Promise<'shared' | 'downloaded'
     typeof navigator.canShare === 'function' &&
     navigator.canShare({ files: [file] })
   ) {
-    await navigator.share({
-      files: [file],
-      title: 'Navet dashboard config',
-    });
-    return 'shared';
+    try {
+      await navigator.share({
+        files: [file],
+        title: 'Navet dashboard config',
+      });
+      return 'shared';
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        throw error;
+      }
+      // canShare() can approve files the browser then refuses to share, so download instead.
+    }
   }
 
   const url = URL.createObjectURL(blob);
