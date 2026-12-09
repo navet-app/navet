@@ -127,6 +127,8 @@ class RssProxyTests(unittest.TestCase):
             "[::1]",
             "[fe80::1]",
             "[fd00::1]",
+            "[fec0::1]",
+            "[feff::1]",
             "[::ffff:192.168.1.1]",
         ):
             with self.subTest(host=host):
@@ -136,9 +138,11 @@ class RssProxyTests(unittest.TestCase):
     def test_refuses_a_name_with_any_private_address(self):
         self._get("https://feeds.example.com/rss")
         resolver = _Session.connectors[0]["resolver"]
-        resolver.records = [{"host": "93.184.215.14"}, {"host": "192.168.1.1"}]
-        with self.assertRaises(OSError):
-            asyncio.run(resolver.resolve("feeds.example.com"))
+        for private in ("192.168.1.1", "fec0::1"):
+            with self.subTest(address=private):
+                resolver.records = [{"host": "93.184.215.14"}, {"host": private}]
+                with self.assertRaises(OSError):
+                    asyncio.run(resolver.resolve("feeds.example.com"))
 
     def test_resolves_a_name_with_only_public_addresses(self):
         self._get("https://feeds.example.com/rss")

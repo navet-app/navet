@@ -10,7 +10,11 @@ def is_public_address(address: str) -> bool:
     except ValueError:
         return False
     parsed = getattr(parsed, "ipv4_mapped", None) or parsed
-    return parsed.is_global and not parsed.is_multicast
+    return (
+        parsed.is_global
+        and not parsed.is_multicast
+        and not getattr(parsed, "is_site_local", False)
+    )
 
 
 def is_blocked_hostname(hostname: str) -> bool:
