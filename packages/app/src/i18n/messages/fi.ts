@@ -1,4 +1,8 @@
 export const fiMessages = {
+  'climate.group.title': 'Kaikki termostaatit',
+  'climate.group.count': '{count} termostaattia',
+  'climate.group.partialCount': '{count}/{total} termostaattia',
+  'climate.group.updateFailed': 'Päivitys epäonnistui: {names}',
   'widgets.map.historyUntil': 'Tallennettu aikaan {time}',
   'widgets.map.history': 'Sijaintihistoria',
   'widgets.map.period': 'Ajanjakso',

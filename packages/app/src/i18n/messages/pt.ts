@@ -1,4 +1,8 @@
 export const ptMessages = {
+  'climate.group.title': 'Todos os termostatos',
+  'climate.group.count': '{count} termostatos',
+  'climate.group.partialCount': '{count} de {total} termostatos',
+  'climate.group.updateFailed': 'Não foi possível atualizar: {names}',
   'widgets.map.historyUntil': 'Registado até {time}',
   'widgets.map.history': 'Histórico de localizações',
   'widgets.map.period': 'Período',

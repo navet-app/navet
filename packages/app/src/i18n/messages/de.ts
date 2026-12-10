@@ -1,4 +1,8 @@
 export const deMessages = {
+  'climate.group.title': 'Alle Thermostate',
+  'climate.group.count': '{count} Thermostate',
+  'climate.group.partialCount': '{count} von {total} Thermostaten',
+  'climate.group.updateFailed': 'Aktualisierung fehlgeschlagen: {names}',
   'widgets.map.historyUntil': 'Aufgezeichnet bis {time}',
   'widgets.map.history': 'Standortverlauf',
   'widgets.map.period': 'Zeitraum',

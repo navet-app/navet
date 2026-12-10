@@ -1,4 +1,8 @@
 export const noMessages = {
+  'climate.group.title': 'Alle termostater',
+  'climate.group.count': '{count} termostater',
+  'climate.group.partialCount': '{count} av {total} termostater',
+  'climate.group.updateFailed': 'Kunne ikke oppdatere: {names}',
   'widgets.map.historyUntil': 'Registrert til {time}',
   'widgets.map.history': 'Posisjonshistorikk',
   'widgets.map.period': 'Periode',

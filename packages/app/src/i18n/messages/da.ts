@@ -1,4 +1,8 @@
 export const daMessages = {
+  'climate.group.title': 'Alle termostater',
+  'climate.group.count': '{count} termostater',
+  'climate.group.partialCount': '{count} af {total} termostater',
+  'climate.group.updateFailed': 'Kunne ikke opdatere: {names}',
   'widgets.map.historyUntil': 'Registreret til {time}',
   'widgets.map.history': 'Placeringshistorik',
   'widgets.map.period': 'Periode',

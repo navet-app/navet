@@ -2,6 +2,10 @@ import { enMessages } from './en';
 
 export const itMessages = {
   ...enMessages,
+  'climate.group.title': 'Tutti i termostati',
+  'climate.group.count': '{count} termostati',
+  'climate.group.partialCount': '{count} di {total} termostati',
+  'climate.group.updateFailed': 'Impossibile aggiornare: {names}',
   'widgets.map.historyUntil': 'Registrato fino a {time}',
   'widgets.map.history': 'Cronologia delle posizioni',
   'widgets.map.period': 'Periodo',

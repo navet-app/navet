@@ -1,4 +1,8 @@
 export const esMessages = {
+  'climate.group.title': 'Todos los termostatos',
+  'climate.group.count': '{count} termostatos',
+  'climate.group.partialCount': '{count} de {total} termostatos',
+  'climate.group.updateFailed': 'No se pudo actualizar: {names}',
   'widgets.map.historyUntil': 'Registrado hasta {time}',
   'widgets.map.history': 'Historial de ubicaciones',
   'widgets.map.period': 'Período',

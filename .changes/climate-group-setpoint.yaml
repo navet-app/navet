@@ -1,0 +1,6 @@
+type: new
+audiences:
+  - standalone
+  - home-assistant
+  - hacs
+summary: Climate can now set the same target temperature on every thermostat in a room or across the whole home.

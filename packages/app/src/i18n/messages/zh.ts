@@ -1,4 +1,8 @@
 export const zhMessages = {
+  'climate.group.title': '所有恒温器',
+  'climate.group.count': '{count} 个恒温器',
+  'climate.group.partialCount': '{count}/{total} 个恒温器',
+  'climate.group.updateFailed': '无法更新：{names}',
   'widgets.map.historyUntil': '记录截至 {time}',
   'widgets.map.history': '位置历史',
   'widgets.map.period': '时间范围',
