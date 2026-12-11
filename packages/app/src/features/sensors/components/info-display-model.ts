@@ -1,4 +1,6 @@
 import { formatTimestampTime } from '@navet/app/hooks/entity-utils/time-format';
+import type { TranslateFn } from '@navet/app/i18n';
+import { translateEntityTypeLabel, translateStateLabel } from '@navet/app/i18n/state-labels';
 import type { SensorDevice } from '@navet/app/types/device.types';
 import type { SensorIconType } from './sensors';
 
@@ -20,6 +22,8 @@ export interface InfoDisplayModel {
 export interface InfoDisplayFormatOptions {
   locale?: string;
   use24HourTime?: boolean;
+  /** Translates known provider state and entity type labels when supplied. */
+  translate?: TranslateFn;
 }
 
 export const INFO_TONE_CLASSES: Record<InfoTone, { value: string; baseColor: string }> = {
@@ -157,6 +161,14 @@ function formatSensorDisplayValue(
   return sensor.value;
 }
 
+function translateEyebrow(value: string, translate: TranslateFn | undefined) {
+  return translate ? translateEntityTypeLabel(value, translate) : value;
+}
+
+function translateValue(value: string, translate: TranslateFn | undefined) {
+  return translate ? translateStateLabel(value, translate) : value;
+}
+
 export function buildInfoDisplayModel(
   sensor: SensorDevice,
   options: InfoDisplayFormatOptions = {}
@@ -169,8 +181,14 @@ export function buildInfoDisplayModel(
   return {
     id: sensor.id,
     title: sensor.name,
-    eyebrow: formatCardTypeLabel(sensor.entityType) || formatCardTypeLabel(deviceClass) || 'Info',
-    value: formatSensorDisplayValue(sensor, deviceClass, options),
+    eyebrow: translateEyebrow(
+      formatCardTypeLabel(sensor.entityType) || formatCardTypeLabel(deviceClass) || 'Info',
+      options.translate
+    ),
+    value: translateValue(
+      formatSensorDisplayValue(sensor, deviceClass, options),
+      options.translate
+    ),
     unit: sensor.unit,
     icon: sensor.icon ?? 'gauge',
     tone,

@@ -106,7 +106,7 @@ export const InfoCard = memo(function InfoCard({
       status: liveStatus,
       size,
     },
-    { locale, use24HourTime }
+    { locale, use24HourTime, translate: t }
   );
   const cardShell = getCardShellSurfaceTokens(theme);
   const toneClasses = INFO_TONE_CLASSES[displayModel.tone];
