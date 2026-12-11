@@ -165,8 +165,20 @@ function translateEyebrow(value: string, translate: TranslateFn | undefined) {
   return translate ? translateEntityTypeLabel(value, translate) : value;
 }
 
-function translateValue(value: string, translate: TranslateFn | undefined) {
-  return translate ? translateStateLabel(value, translate) : value;
+/**
+ * Only provider-derived state values (binary sensors reporting `active` or `clear`) carry
+ * known English labels such as `Open` or `Detected`. Measurement and free-text readings,
+ * for example a Wi-Fi SSID named `Home`, are data and must stay untouched.
+ */
+function translateValue(
+  value: string,
+  status: SensorDevice['status'],
+  translate: TranslateFn | undefined
+) {
+  if (!translate || (status !== 'active' && status !== 'clear')) {
+    return value;
+  }
+  return translateStateLabel(value, translate);
 }
 
 export function buildInfoDisplayModel(
@@ -187,6 +199,7 @@ export function buildInfoDisplayModel(
     ),
     value: translateValue(
       formatSensorDisplayValue(sensor, deviceClass, options),
+      status,
       options.translate
     ),
     unit: sensor.unit,
