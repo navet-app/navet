@@ -1,0 +1,6 @@
+type: fixed
+audiences:
+  - standalone
+  - home-assistant
+  - hacs
+summary: Cards now translate states such as Closed, Detected or Docked and entity types such as Door.
