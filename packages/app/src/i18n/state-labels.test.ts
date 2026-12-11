@@ -31,6 +31,8 @@ describe('state labels', () => {
   it('keeps unknown values and English labels unchanged', () => {
     expect(translateStateLabel('21.5', defaultTranslate)).toBe('21.5');
     expect(translateStateLabel('Maison', defaultTranslate)).toBe('Maison');
+    expect(translateStateLabel('constructor', defaultTranslate)).toBe('constructor');
+    expect(translateEntityTypeLabel('toString', defaultTranslate)).toBe('toString');
     expect(translateStateLabel('Closed', defaultTranslate)).toBe('Closed');
     expect(translateEntityTypeLabel('Input Boolean', defaultTranslate)).toBe('Toggle');
   });
