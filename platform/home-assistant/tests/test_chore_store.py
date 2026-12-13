@@ -1552,6 +1552,65 @@ class ChoreAuthorityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reversal["pointsDelta"], -15)
         self.assertEqual(reversal["participantId"], "manager")
 
+    async def test_completion_omits_missed_timestamp_instead_of_storing_null(self):
+        for status, extra in (
+            ("available", {}),
+            ("missed", {"missedAt": "2026-08-28T10:00:00.000Z"}),
+        ):
+            with self.subTest(status=status):
+                data = chores._empty_data()
+                data["participantsById"] = {"manager": _participant()}
+                data["definitionsById"] = {
+                    "dishes": {
+                        "id": "dishes",
+                        "title": "Empty dishes",
+                        "enabled": True,
+                        "assignment": {"mode": "person", "participantIds": ["manager"]},
+                        "approval": {"required": False, "approverIds": []},
+                    }
+                }
+                data["occurrencesById"] = {
+                    "dishes:today:manager": {
+                        "id": "dishes:today:manager",
+                        "definitionId": "dishes",
+                        "scheduledAt": "2026-08-28T08:00:00.000Z",
+                        "dueAt": "2026-08-28T09:00:00.000Z",
+                        "assigneeIds": ["manager"],
+                        "assignmentSlot": "manager",
+                        "status": status,
+                        "updatedAt": "2026-08-28T08:00:00.000Z",
+                        **extra,
+                    }
+                }
+                completed, _event = chores._apply_occurrence(
+                    data,
+                    "dishes:today:manager",
+                    {"type": "complete", "participantId": "manager"},
+                    "2026-08-28T10:30:00.000Z",
+                    f"complete-{status}",
+                )
+                occurrence = completed["occurrencesById"]["dishes:today:manager"]
+                self.assertEqual(occurrence["status"], "done")
+                self.assertEqual(occurrence["completedAt"], "2026-08-28T10:30:00.000Z")
+                self.assertNotIn("missedAt", occurrence)
+
+    async def test_restart_repairs_completions_stored_with_null_missed_timestamp(self):
+        await self._seed_outstanding_interval()
+        original = next(iter(self.authority.data["occurrencesById"].values()))
+        await self.authority.async_command({"commandId": "complete-before-repair", "baseRevision": self.authority.revision,
+            "action": {"type": "occurrence_action", "occurrenceId": original["id"], "action": {"type": "complete", "participantId": "manager"}}}, "ha-user-1")
+        stored = _Store.values[chores.WORKSPACE_KEY]
+        self.assertNotIn("storageEncoding", stored)
+        stored["data"]["occurrencesById"][original["id"]]["missedAt"] = None  # Shape written by 0.19.2 and earlier.
+
+        restarted = chores.ChoreAuthority(self.hass)
+        await restarted.async_initialize()
+
+        occurrence = restarted._public_document()["data"]["occurrencesById"][original["id"]]
+        self.assertNotIn("missedAt", occurrence)
+        self.assertEqual(occurrence["status"], "done")
+        self.assertEqual(occurrence["completedAt"], "2026-10-11T10:00:00.000Z")
+
     async def test_durable_history_applies_workspace_retention(self):
         await self.authority.async_initialize()
         self.authority._history = [

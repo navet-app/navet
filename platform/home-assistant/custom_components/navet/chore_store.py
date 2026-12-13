@@ -275,6 +275,9 @@ def _normalize_data(value: Any) -> dict[str, Any]:
         raise ChoreStorageError("Chore workspace data is invalid")
     data = json.loads(json.dumps(value))
     for occurrence in data["occurrencesById"].values():
+        # Completions stored before this repair wrote `missedAt: null`, which clients reject.
+        if isinstance(occurrence, dict) and "missedAt" in occurrence and occurrence["missedAt"] is None:
+            del occurrence["missedAt"]
         if isinstance(occurrence, Mapping) and "supersededAt" in occurrence:
             try:
                 _parse_iso(occurrence["supersededAt"])
@@ -1577,7 +1580,8 @@ def _apply_occurrence(data: dict[str, Any], occurrence_id: str, command: Mapping
             raise ChoreAuthorityError("A claimed chore can only be completed by its claimant")
         if occurrence.get("status") == "available" and (definition.get("claimPolicy") or {}).get("required"):
             raise ChoreAuthorityError("This chore must be claimed before it can be completed")
-        next_occurrence.update(status="awaiting_approval" if (definition.get("approval") or {}).get("required") else "done", claimedBy=occurrence.get("claimedBy") or participant_id, claimedAt=occurrence.get("claimedAt") or timestamp, completedBy=participant_id, completedAt=timestamp, missedAt=None)
+        next_occurrence.update(status="awaiting_approval" if (definition.get("approval") or {}).get("required") else "done", claimedBy=occurrence.get("claimedBy") or participant_id, claimedAt=occurrence.get("claimedAt") or timestamp, completedBy=participant_id, completedAt=timestamp)
+        next_occurrence.pop("missedAt", None)
         event_type = "completed"
     elif action_type in {"approve", "reject"}:
         approval = definition.get("approval") or {}

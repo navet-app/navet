@@ -1,0 +1,3 @@
+type: fixed
+audiences: [hacs]
+summary: Keep chores readable after completing one in the Home Assistant panel, and repair chores already showing a data error.
