@@ -40,6 +40,11 @@ export interface InfoCardProps {
   unit: string;
   icon?: SensorIconType;
   subtitle?: string;
+  /**
+   * User-defined header text, such as a room name, shown exactly as entered.
+   * Unlike `subtitle`, it is never formatted or translated as an entity-type label.
+   */
+  headerLabel?: string;
   deviceClass?: string;
   status?: 'measurement' | 'active' | 'clear' | 'unavailable';
   securitySeverity?: SecuritySeverity;
@@ -62,6 +67,7 @@ export const InfoCard = memo(function InfoCard({
   unit,
   icon: _icon = 'gauge',
   subtitle,
+  headerLabel,
   deviceClass,
   status = 'measurement',
   securitySeverity,
@@ -116,7 +122,9 @@ export const InfoCard = memo(function InfoCard({
   );
   const isVeryCompact = isTinyCardSize(size) || isExtraSmallCardSize(size);
   const isSmall = size === 'small';
-  const subtitleText = displayModel.eyebrow || t('sensors.single');
+  const subtitleText = headerLabel?.trim()
+    ? headerLabel
+    : displayModel.eyebrow || t('sensors.single');
   const valueColor =
     theme === 'light' ? toneClasses.value.replace('300', '700') : toneClasses.value;
   const unitText = displayModel.unit ? ` ${displayModel.unit}` : '';
