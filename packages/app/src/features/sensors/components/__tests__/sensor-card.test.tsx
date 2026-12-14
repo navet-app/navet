@@ -1,3 +1,4 @@
+import { useSettingsStore } from '@navet/app/stores/settings-store';
 import { renderWithProviders } from '@navet/app/test/render';
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -261,5 +262,35 @@ describe('InfoCard', () => {
 
     expect(container.querySelector('.lucide-radar')).not.toBeNull();
     expect(container.querySelector('.lucide-person-standing')).toBeNull();
+  });
+
+  // Keep: user-defined header labels such as room names must never be translated as entity types.
+  it('shows a user-defined header label verbatim while translating provider entity types', async () => {
+    useSettingsStore.setState({ language: 'fr' });
+
+    const props = {
+      id: 'binary_sensor.front_door',
+      name: 'Front door',
+      room: 'Door',
+      value: 'Closed',
+      unit: '',
+      subtitle: 'door',
+      deviceClass: 'door',
+      status: 'clear' as const,
+      size: 'medium' as const,
+      onSizeChange: () => undefined,
+      isEditMode: false,
+      useLiveState: false,
+    };
+
+    const { unmount } = renderWithProviders(<InfoCard {...props} />);
+    expect((await screen.findAllByText('Porte')).length).toBeGreaterThan(0);
+    unmount();
+
+    renderWithProviders(<InfoCard {...props} headerLabel="Door" />);
+    expect((await screen.findAllByText('Door')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Porte')).toBeNull();
+
+    useSettingsStore.setState({ language: 'en' });
   });
 });
