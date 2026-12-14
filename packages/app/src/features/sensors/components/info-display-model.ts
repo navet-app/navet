@@ -1,4 +1,6 @@
 import { formatTimestampTime } from '@navet/app/hooks/entity-utils/time-format';
+import type { TranslateFn } from '@navet/app/i18n';
+import { translateEntityTypeLabel, translateStateLabel } from '@navet/app/i18n/state-labels';
 import type { SensorDevice } from '@navet/app/types/device.types';
 import type { SensorIconType } from './sensors';
 
@@ -20,6 +22,8 @@ export interface InfoDisplayModel {
 export interface InfoDisplayFormatOptions {
   locale?: string;
   use24HourTime?: boolean;
+  /** Translates known provider state and entity type labels when supplied. */
+  translate?: TranslateFn;
 }
 
 export const INFO_TONE_CLASSES: Record<InfoTone, { value: string; baseColor: string }> = {
@@ -157,6 +161,26 @@ function formatSensorDisplayValue(
   return sensor.value;
 }
 
+function translateEyebrow(value: string, translate: TranslateFn | undefined) {
+  return translate ? translateEntityTypeLabel(value, translate) : value;
+}
+
+/**
+ * Only provider-derived state values (binary sensors reporting `active` or `clear`) carry
+ * known English labels such as `Open` or `Detected`. Measurement and free-text readings,
+ * for example a Wi-Fi SSID named `Home`, are data and must stay untouched.
+ */
+function translateValue(
+  value: string,
+  status: SensorDevice['status'],
+  translate: TranslateFn | undefined
+) {
+  if (!translate || (status !== 'active' && status !== 'clear')) {
+    return value;
+  }
+  return translateStateLabel(value, translate);
+}
+
 export function buildInfoDisplayModel(
   sensor: SensorDevice,
   options: InfoDisplayFormatOptions = {}
@@ -169,8 +193,15 @@ export function buildInfoDisplayModel(
   return {
     id: sensor.id,
     title: sensor.name,
-    eyebrow: formatCardTypeLabel(sensor.entityType) || formatCardTypeLabel(deviceClass) || 'Info',
-    value: formatSensorDisplayValue(sensor, deviceClass, options),
+    eyebrow: translateEyebrow(
+      formatCardTypeLabel(sensor.entityType) || formatCardTypeLabel(deviceClass) || 'Info',
+      options.translate
+    ),
+    value: translateValue(
+      formatSensorDisplayValue(sensor, deviceClass, options),
+      status,
+      options.translate
+    ),
     unit: sensor.unit,
     icon: sensor.icon ?? 'gauge',
     tone,

@@ -709,7 +709,27 @@ describe('VacuumCard', () => {
       />
     );
 
-    expect(screen.getAllByText('Cleaning').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('vacuum.status.cleaning').length).toBeGreaterThan(0);
+  });
+
+  it('translates a raw docked state instead of showing the provider text', () => {
+    useProviderEntitySnapshotMock.mockReturnValueOnce({
+      state: 'docked',
+      attributes: {},
+    });
+
+    render(
+      <VacuumCard
+        id="vacuum.partial"
+        name="Robot"
+        status="docked"
+        size="small"
+        onSizeChange={vi.fn()}
+        isEditMode={false}
+      />
+    );
+
+    expect(screen.queryByText('Docked')).not.toBeInTheDocument();
   });
 
   it('uses a sleeping status attribute instead of inferring charging complete from a docked vacuum', () => {
@@ -757,7 +777,7 @@ describe('VacuumCard', () => {
       />
     );
 
-    expect(screen.getAllByText('Cleaning').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('vacuum.status.cleaning').length).toBeGreaterThan(0);
     expect(screen.queryByText('vacuum.status.cleaning bathroom')).not.toBeInTheDocument();
   });
 
@@ -779,7 +799,7 @@ describe('VacuumCard', () => {
       />
     );
 
-    expect(screen.getAllByText('Cleaning').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('vacuum.status.cleaning').length).toBeGreaterThan(0);
     expect(screen.queryByText('vacuum.status.cleaning hallway')).not.toBeInTheDocument();
   });
 

@@ -14,6 +14,7 @@ import {
   useTheme,
 } from '@navet/app/hooks';
 import { useIntegrationStore } from '@navet/app/hooks/use-integration-store';
+import { translateEntityTypeLabel } from '@navet/app/i18n/state-labels';
 import type { PlatformEntitySnapshot } from '@navet/app/platform/provider-feature-models';
 import { compactRepeatedDeviceLabel } from '@navet/app/utils/compact-device-label';
 import { parseProviderScopedId } from '@navet/app/utils/provider-ids';
@@ -66,7 +67,9 @@ export function useSwitchCardController({
   const { siblingIds: siblingEntityIds } = useProviderSwitchTopology(id);
   const { accentColor, colors, theme } = useTheme();
   const { t } = useI18n();
-  const resolvedEntityType = entityType || t('lighting.type.switch');
+  const resolvedEntityType = entityType
+    ? translateEntityTypeLabel(entityType, t)
+    : t('lighting.type.switch');
   const resolvedServiceDomain = serviceDomain || id.split('.')[0];
   const resolvedServiceAction = providerEntity?.capabilities.includes('press')
     ? 'press'

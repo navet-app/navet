@@ -1,4 +1,5 @@
 import { formatTimestampTime } from '@navet/app/hooks/entity-utils/time-format';
+import type { TranslateFn } from '@navet/app/i18n';
 import type { SensorDevice } from '@navet/app/types/device.types';
 import { describe, expect, it } from 'vitest';
 import { buildInfoDisplayModel } from '../info-display-model';
@@ -80,5 +81,30 @@ describe('info display model', () => {
         })
       )
     ).toEqual(expect.objectContaining({ value: 'Open', status: 'active', tone: 'amber' }));
+  });
+
+  it('translates binary state labels but leaves free-text readings untouched', () => {
+    const translate: TranslateFn = (key) => `[${key}]`;
+
+    expect(
+      buildInfoDisplayModel(
+        sensor({ value: 'Open', status: 'active', deviceClass: 'door', unit: '' }),
+        { translate }
+      ).value
+    ).toBe('[entityState.open]');
+
+    expect(
+      buildInfoDisplayModel(
+        sensor({
+          id: 'sensor.wifi_ssid',
+          value: 'Home',
+          status: 'measurement',
+          deviceClass: undefined,
+          entityType: 'sensor',
+          unit: '',
+        }),
+        { translate }
+      ).value
+    ).toBe('Home');
   });
 });

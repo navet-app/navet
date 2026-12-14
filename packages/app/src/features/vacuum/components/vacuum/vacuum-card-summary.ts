@@ -1,4 +1,4 @@
-import { getVacuumStatusLabelKey, type VacuumStatus } from './vacuum-utils';
+import { getVacuumStatusLabelKey, normalizeVacuumStatus, type VacuumStatus } from './vacuum-utils';
 
 type VacuumDisplayStatus = VacuumStatus | 'unavailable';
 type VacuumSummaryFactKind = 'area' | 'battery' | 'time' | 'speed' | 'lastCleaned';
@@ -50,6 +50,33 @@ function formatCleaningRoomLabel(room: string): string {
   return room.trim().toLocaleLowerCase();
 }
 
+const TRANSLATABLE_RAW_VACUUM_STATUSES = new Set([
+  'cleaning',
+  'returning',
+  'docked',
+  'paused',
+  'idle',
+  'error',
+  'charging',
+]);
+
+/** Raw provider states such as `Docked` use the translated label when they map to a known status. */
+function translateRawVacuumStatus(
+  rawStatus: string,
+  isLawnMower: boolean,
+  t: ResolveVacuumCardSummaryOptions['t']
+): string {
+  const normalizedRaw = rawStatus
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
+  if (!TRANSLATABLE_RAW_VACUUM_STATUSES.has(normalizedRaw)) {
+    return rawStatus;
+  }
+
+  return t(getVacuumStatusLabelKey(normalizeVacuumStatus(normalizedRaw), { isLawnMower }));
+}
+
 export function resolveVacuumCardSummary({
   status,
   rawStatus,
@@ -88,7 +115,7 @@ export function resolveVacuumCardSummary({
     status === 'unavailable'
       ? t('vacuum.status.unavailable')
       : typeof rawStatus === 'string' && rawStatus.trim().length > 0
-        ? rawStatus
+        ? translateRawVacuumStatus(rawStatus, isLawnMower, t)
         : t(getVacuumStatusLabelKey(status, { isLawnMower }));
 
   return {
